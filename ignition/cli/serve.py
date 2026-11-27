@@ -107,14 +107,16 @@ def _publisher(configuration, args, model=None, hub_cache=None):
     from ignition.preparation.model_card import model_license
     from ignition.preparation.checkpoint import inspect_indexed_checkpoint
     try:
-        snapshot = model.snapshot(hub_cache)
+        assets = model.assets(hub_cache)
         try:
-            metadata = inspect_indexed_checkpoint(snapshot).metadata_path
+            metadata = inspect_indexed_checkpoint(assets).metadata_path
         except FileNotFoundError:
-            metadata = snapshot
+            metadata = assets
+        subpath = "" if model.checkpoint.overlay is None else model.checkpoint.overlay.assets_subdir
         license = model_license(metadata,
                                 None if model.directory is not None else model.checkpoint.repository,
-                                model.checkpoint.revision)
+                                model.checkpoint.revision,
+                                subpath=subpath)
     except ValueError as error:
         raise UsageError(str(error)) from error
     return replace(signer, license=license)
@@ -254,7 +256,7 @@ def _export_unified(
             raise UsageError(f"{model.directory} lacks tensor files named by its safetensors index")
         with phase(progress, "Download checkpoint"):
             fetch(model, hub_cache, progress_bars=False)
-            model.verify(hub_cache)
+            model.verify(hub_cache, complete=True)
 
     publisher = _publisher(configuration, args, model, hub_cache)
     if publisher.development:
@@ -498,7 +500,7 @@ def _prepare(args, *, destination=None):
             raise UsageError(f"{model.directory} lacks tensor files named by its safetensors index")
         with phase(progress, "Download checkpoint"):
             fetch(model, hub_cache, progress_bars=False)
-            model.verify(hub_cache)
+            model.verify(hub_cache, complete=True)
 
     environment.apply(configuration, plan.gpus, plan.recipe.b12x_environment)
     import flare_heliopause

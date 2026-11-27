@@ -5,6 +5,13 @@
     for `eos::map_host` (#616). Also audit `selene-manager/src/arena.rs` for
     unconditional `MADV_HUGEPAGE` under synchronous THP defragmentation.
 
+[ ] Qualify a CheckpointOverlay checkpoint on a second model recipe beyond the
+    glm53 recipe in local-inference-lab/hyperflare-recipes (which declares
+    brandonmusic/glm-5.3-flash-tr3-fp8 and
+    brandonmusic/GLM-5.3-Flash-TrellisMX-2.375bpw-QEC) end to end through
+    resolution, export, and `flare run` serving; remove when two distinct
+    recipes have qualified overlay checkpoints.
+
 [ ] Fix native TP4 shutdown reporting "free(): double free detected in tcache 2"
     after server drain with Inkling 2 cores. Reproduces with compiled and
     uncompiled graphs; preserve the successful request drain and GPU release.
